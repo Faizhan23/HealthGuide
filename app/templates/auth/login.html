@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Log In · HealthGuide{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">Welcome back</p>
+  <h1>Log in to HealthGuide</h1>
+  <p class="subtext">Enter your email and password to reach your profile.</p>
+
+  <form method="POST" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="field">
+      {{ form.email.label }}
+      {{ form.email(placeholder="you@example.com") }}
+      {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <div class="field">
+      {{ form.password.label }}
+      {{ form.password() }}
+      {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <div class="field">
+      <label style="display:flex; align-items:center; gap:8px; font-weight:500;">
+        {{ form.remember_me() }} {{ form.remember_me.label.text }}
+      </label>
+    </div>
+
+    {{ form.submit(class="btn-primary") }}
+  </form>
+
+  <p class="auth-switch">New to HealthGuide? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+</section>
+{% endblock %}

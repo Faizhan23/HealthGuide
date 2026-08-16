@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit Profile' if editing else 'Health Profile Setup' }} · HealthGuide{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="eyebrow">{{ 'Profile settings' if editing else 'One-time setup' }}</p>
+  <h1>{{ 'Edit your health profile' if editing else 'Tell us about yourself' }}</h1>
+  <p class="subtext">
+    {% if editing %}
+      Updating these values recalculates your BMI, BMR, calorie target, and water target.
+    {% else %}
+      We use this to calculate your BMI and a daily calorie target with the Harris-Benedict equation.
+    {% endif %}
+  </p>
+
+  <form method="POST" novalidate>
+    {{ form.hidden_tag() }}
+
+    <p class="section-label">Basics</p>
+    <div class="form-row">
+      <div class="field">
+        {{ form.age.label }}
+        {{ form.age(placeholder="e.g. 28") }}
+        {% for error in form.age.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field">
+        {{ form.gender.label }}
+        {{ form.gender() }}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        {{ form.height_cm.label }}
+        {{ form.height_cm(placeholder="e.g. 170") }}
+        {% for error in form.height_cm.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field">
+        {{ form.weight_kg.label }}
+        {{ form.weight_kg(placeholder="e.g. 68") }}
+        {% for error in form.weight_kg.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+    </div>
+
+    <p class="section-label">Lifestyle</p>
+    <div class="field">
+      {{ form.activity_level.label }}
+      {{ form.activity_level() }}
+    </div>
+
+    <div class="field">
+      {{ form.sleep_hours.label }}
+      {{ form.sleep_hours(placeholder="e.g. 7") }}
+      {% for error in form.sleep_hours.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <p class="section-label">Health &amp; goals</p>
+    <div class="field">
+      {{ form.health_conditions.label }}
+      <ul class="checkbox-list">
+        {% for subfield in form.health_conditions %}
+        <li>{{ subfield() }} {{ subfield.label(class="") }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="field">
+      {{ form.goal.label }}
+      {{ form.goal() }}
+    </div>
+
+    {{ form.submit(class="btn-primary") }}
+  </form>
+
+  <p class="disclaimer">
+    HealthGuide's calculations are general wellness estimates, not medical advice.
+    Speak with a licensed healthcare provider before making significant changes to
+    diet, exercise, or sleep habits, especially if you have a declared health condition.
+  </p>
+</section>
+{% endblock %}
