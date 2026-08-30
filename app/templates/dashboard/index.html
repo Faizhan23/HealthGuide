@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · HealthGuide{% endblock %}
+{% block content %}
+
+<section class="vitals-panel">
+  <p class="eyebrow">Welcome back, {{ current_user.name }}</p>
+  <h1>Your Dashboard</h1>
+
+  <div class="vitals-grid">
+    <div class="vital">
+      <span class="vital-label">HealthScore</span>
+      <span class="vital-value">{{ health_score if health_score is not none else '—' }}<span class="unit">/ 100</span></span>
+    </div>
+    <div class="vital">
+      <span class="vital-label">BMI</span>
+      <span class="vital-value">{{ '%.1f'|format(profile.bmi) }}<span class="unit">{{ profile.bmi_category }}</span></span>
+    </div>
+    <div class="vital">
+      <span class="vital-label">Calories today</span>
+      <span class="vital-value">{{ calories_consumed }}<span class="unit">of {{ profile.daily_calorie_target|round|int }} kcal</span></span>
+    </div>
+    <div class="vital">
+      <span class="vital-label">Net balance</span>
+      <span class="vital-value">{{ net_calorie_balance }}<span class="unit">kcal (in − burned)</span></span>
+    </div>
+    <div class="vital">
+      <span class="vital-label">Water today</span>
+      <span class="vital-value">{{ water_consumed }}<span class="unit">of {{ water_target }} ml ({{ hydration_percentage }}%)</span></span>
+    </div>
+    <div class="vital">
+      <span class="vital-label">Calories burned</span>
+      <span class="vital-value">{{ calories_burned }}<span class="unit">kcal today</span></span>
+    </div>
+    <div class="vital">
+      <span class="vital-label">Latest sleep</span>
+      <span class="vital-value">
+        {% if latest_sleep %}{{ latest_sleep.hours_slept }}<span class="unit">hrs — {{ latest_sleep.sleep_quality }}</span>
+        {% else %}—<span class="unit">no entries yet</span>{% endif %}
+      </span>
+    </div>
+  </div>
+</section>
+
+<div class="profile-summary-card">
+  <p class="section-label">Calories consumed — last 7 days</p>
+  <canvas id="calorieChart" height="90"></canvas>
+</div>
+
+<div class="profile-summary-card">
+  <p class="section-label">Recent meals</p>
+  {% if recent_meals %}
+    {% for meal in recent_meals %}
+    <div class="summary-row">
+      <span class="label">{{ meal.logged_at.strftime('%b %d') }} — {{ meal.meal_type|capitalize }}: {{ meal.food_name }}</span>
+      <span class="value">{{ meal.calories }} kcal</span>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="subtext">No meals logged yet. <a href="{{ url_for('logs.meals') }}">Log your first meal</a>.</p>
+  {% endif %}
+</div>
+
+<div class="profile-summary-card">
+  <p class="section-label">Recent exercise</p>
+  {% if recent_exercise %}
+    {% for e in recent_exercise %}
+    <div class="summary-row">
+      <span class="label">{{ e.logged_at.strftime('%b %d') }} — {{ e.exercise_type|capitalize }} ({{ e.duration_minutes }} min)</span>
+      <span class="value">{{ e.calories_burned }} kcal</span>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="subtext">No exercise logged yet. <a href="{{ url_for('logs.exercise') }}">Log a session</a>.</p>
+  {% endif %}
+</div>
+
+<p class="disclaimer">
+  HealthScore and all figures above are general wellness estimates, not medical advice.
+</p>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+  const ctx = document.getElementById('calorieChart');
+  const labels = {{ chart_labels|tojson }};
+  const values = {{ chart_values|tojson }};
+  if (ctx && window.Chart) {
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Calories consumed',
+          data: values,
+          backgroundColor: 'rgba(60, 130, 110, 0.55)',
+        }],
+      },
+      options: {
+        responsive: true,
+        scales: { y: { beginAtZero: true } },
+        plugins: { legend: { display: false } },
+      },
+    });
+  }
+</script>
+{% endblock %}

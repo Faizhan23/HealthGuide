@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Sleep Logger · HealthGuide{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="eyebrow">Rest</p>
+  <h1>Sleep Logger</h1>
+  {% if weekly_average is not none %}
+  <p class="subtext">7-entry average: <strong>{{ weekly_average }} hrs</strong></p>
+  {% endif %}
+
+  <form method="POST" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="field">
+      {{ form.hours_slept.label }}
+      {{ form.hours_slept(placeholder="e.g. 7.5") }}
+      {% for error in form.hours_slept.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    </div>
+    {{ form.submit(class="btn-primary") }}
+  </form>
+</section>
+
+<div class="profile-summary-card">
+  <p class="section-label">Recent sleep</p>
+  {% if recent_logs %}
+    {% for entry in recent_logs %}
+    <div class="summary-row">
+      <span class="label">{{ entry.logged_at.strftime('%b %d') }}</span>
+      <span class="value">{{ entry.hours_slept }} hrs — {{ entry.sleep_quality }}</span>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="subtext">No sleep logged yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

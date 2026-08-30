@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% block title %}Progress · HealthGuide{% endblock %}
+{% block content %}
+<section class="vitals-panel">
+  <p class="eyebrow">Trends</p>
+  <h1>Progress Tracker</h1>
+
+  <div class="vitals-grid">
+    <div class="vital">
+      <span class="vital-label">Weight change</span>
+      <span class="vital-value">
+        {% if total_weight_change is not none %}{{ total_weight_change }}<span class="unit">kg since first entry</span>
+        {% else %}—<span class="unit">need 2+ entries</span>{% endif %}
+      </span>
+    </div>
+    <div class="vital">
+      <span class="vital-label">HealthScore trend</span>
+      <span class="vital-value">
+        {% if health_score_trend %}{{ health_score_trend|capitalize }}
+        {% else %}—<span class="unit">not enough data</span>{% endif %}
+      </span>
+    </div>
+  </div>
+</section>
+
+<div class="profile-summary-card">
+  <p class="section-label">TrendMetric — 4-week weight forecast</p>
+  {% if trend_insufficient_data %}
+    <p class="subtext">
+      Need at least 5 weigh-ins to generate a forecast
+      ({{ weight_logs|length }} logged so far). Keep logging your weight weekly.
+    </p>
+  {% else %}
+    <canvas id="trendChart" height="90"></canvas>
+    <p class="subtext">Trend: {{ trend.slope_kg_per_week }} kg/week based on your logged history.</p>
+  {% endif %}
+</div>
+
+<div class="profile-summary-card">
+  <p class="section-label">Weight history</p>
+  {% if insufficient_weight_data %}
+    <p class="subtext">
+      {% if weight_chart_values|length == 0 %}
+        No weight logged yet. <a href="{{ url_for('logs.weight') }}">Log your weight</a> to start tracking.
+      {% else %}
+        Only one entry logged so far — log again to see a trend.
+      {% endif %}
+    </p>
+  {% else %}
+    <canvas id="weightChart" height="90"></canvas>
+  {% endif %}
+</div>
+
+<div class="profile-summary-card">
+  <p class="section-label">HealthScore — last 14 days</p>
+  {% if health_score_values|length == 0 %}
+    <p class="subtext">Not enough logged data yet to compute a HealthScore history.</p>
+  {% else %}
+    <canvas id="healthScoreChart" height="90"></canvas>
+  {% endif %}
+</div>
+
+<div class="profile-summary-card">
+  <p class="section-label">Recent weigh-ins</p>
+  {% if weight_logs %}
+    {% for w in weight_logs %}
+    <div class="summary-row">
+      <span class="label">{{ w.logged_at.strftime('%b %d') }}</span>
+      <span class="value">{{ w.weight_kg }} kg</span>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="subtext">No weigh-ins yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+  if (window.Chart) {
+    const weightCtx = document.getElementById('weightChart');
+    if (weightCtx) {
+      new Chart(weightCtx, {
+        type: 'line',
+        data: {
+          labels: {{ weight_chart_labels|tojson }},
+          datasets: [{
+            label: 'Weight (kg)',
+            data: {{ weight_chart_values|tojson }},
+            borderColor: 'rgba(60, 130, 110, 0.9)',
+            backgroundColor: 'rgba(60, 130, 110, 0.15)',
+            fill: true,
+            tension: 0.25,
+          }],
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } },
+      });
+    }
+
+    const scoreCtx = document.getElementById('healthScoreChart');
+    if (scoreCtx) {
+      new Chart(scoreCtx, {
+        type: 'line',
+        data: {
+          labels: {{ health_score_labels|tojson }},
+          datasets: [{
+            label: 'HealthScore',
+            data: {{ health_score_values|tojson }},
+            borderColor: 'rgba(180, 120, 60, 0.9)',
+            backgroundColor: 'rgba(180, 120, 60, 0.15)',
+            fill: true,
+            tension: 0.25,
+          }],
+        },
+        options: {
+          responsive: true,
+          scales: { y: { min: 0, max: 100 } },
+          plugins: { legend: { display: false } },
+        },
+      });
+    }
+
+    const trendCtx = document.getElementById('trendChart');
+    {% if not trend_insufficient_data %}
+    if (trendCtx) {
+      const historicalLabels = {{ trend.historical|map(attribute='date')|map('string')|list|tojson }};
+      const historicalValues = {{ trend.historical|map(attribute='weight_kg')|list|tojson }};
+      const forecastLabels = {{ trend.forecast|map(attribute='date')|map('string')|list|tojson }};
+      const forecastValues = {{ trend.forecast|map(attribute='predicted_weight_kg')|list|tojson }};
+
+      const allLabels = historicalLabels.concat(forecastLabels).map(d => d.slice(0, 10));
+      const historicalPadded = historicalValues.concat(Array(forecastValues.length).fill(null));
+      const forecastPadded = Array(historicalValues.length - 1).fill(null)
+        .concat([historicalValues[historicalValues.length - 1]])
+        .concat(forecastValues);
+
+      new Chart(trendCtx, {
+        type: 'line',
+        data: {
+          labels: allLabels,
+          datasets: [
+            {
+              label: 'Logged weight',
+              data: historicalPadded,
+              borderColor: 'rgba(60, 130, 110, 0.9)',
+              backgroundColor: 'rgba(60, 130, 110, 0.1)',
+              tension: 0.2,
+            },
+            {
+              label: 'Projected Trend',
+              data: forecastPadded,
+              borderColor: 'rgba(180, 60, 60, 0.9)',
+              borderDash: [6, 4],
+              backgroundColor: 'transparent',
+              tension: 0.2,
+            },
+          ],
+        },
+        options: { responsive: true },
+      });
+    }
+    {% endif %}
+  }
+</script>
+{% endblock %}

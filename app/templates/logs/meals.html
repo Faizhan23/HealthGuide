@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Meal Logger · HealthGuide{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="eyebrow">Nutrition</p>
+  <h1>Meal Logger</h1>
+  <p class="subtext">Today's total: <strong>{{ todays_total_calories }} kcal</strong></p>
+
+  <form method="POST" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="form-row">
+      <div class="field">
+        {{ form.meal_type.label }}
+        {{ form.meal_type() }}
+      </div>
+      <div class="field">
+        {{ form.calories.label }}
+        {{ form.calories(placeholder="e.g. 450") }}
+        {% for error in form.calories.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        {{ form.food_name.label }}
+        {{ form.food_name(placeholder="e.g. Grilled chicken salad") }}
+        {% for error in form.food_name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field">
+        {{ form.portion.label }}
+        {{ form.portion(placeholder="e.g. 1 bowl") }}
+        {% for error in form.portion.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+    </div>
+
+    {{ form.submit(class="btn-primary") }}
+  </form>
+</section>
+
+<div class="profile-summary-card">
+  <p class="section-label">Today's meals</p>
+  {% if todays_meals %}
+    {% for meal in todays_meals %}
+    <div class="summary-row">
+      <span class="label">{{ meal.meal_type|capitalize }} — {{ meal.food_name }} ({{ meal.portion }})</span>
+      <span class="value">{{ meal.calories }} kcal</span>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="subtext">No meals logged yet today.</p>
+  {% endif %}
+</div>
+{% endblock %}

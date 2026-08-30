@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Exercise Logger · HealthGuide{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="eyebrow">Activity</p>
+  <h1>Exercise Logger</h1>
+  <p class="subtext">Today's total burned: <strong>{{ todays_total_burned }} kcal</strong></p>
+
+  <form method="POST" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-row">
+      <div class="field">
+        {{ form.exercise_type.label }}
+        {{ form.exercise_type() }}
+      </div>
+      <div class="field">
+        {{ form.duration_minutes.label }}
+        {{ form.duration_minutes(placeholder="e.g. 30") }}
+        {% for error in form.duration_minutes.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+    </div>
+    {{ form.submit(class="btn-primary") }}
+  </form>
+
+  <p class="disclaimer">
+    Calories burned are estimated using standard MET (Metabolic Equivalent of Task) values and
+    your logged weight — a general wellness estimate, not a clinical measurement.
+  </p>
+</section>
+
+<div class="profile-summary-card">
+  <p class="section-label">Today's sessions</p>
+  {% if todays_sessions %}
+    {% for session in todays_sessions %}
+    <div class="summary-row">
+      <span class="label">{{ type_labels.get(session.exercise_type, session.exercise_type) }} — {{ session.duration_minutes }} min</span>
+      <span class="value">{{ session.calories_burned }} kcal</span>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="subtext">No exercise logged yet today.</p>
+  {% endif %}
+</div>
+{% endblock %}

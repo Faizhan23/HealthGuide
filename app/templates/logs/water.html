@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Water Logger · HealthGuide{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="eyebrow">Hydration</p>
+  <h1>Water Intake Logger</h1>
+  <p class="subtext">
+    Today: <strong>{{ todays_total_ml }} ml</strong> of your <strong>{{ target_ml }} ml</strong> target
+    ({{ hydration_percentage }}%)
+  </p>
+
+  <form method="POST" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="field">
+      {{ form.amount_ml.label }}
+      {{ form.amount_ml(placeholder="e.g. 250") }}
+      {% for error in form.amount_ml.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    </div>
+    {{ form.submit(class="btn-primary") }}
+  </form>
+</section>
+
+<div class="profile-summary-card">
+  <p class="section-label">Today's entries</p>
+  {% if todays_entries %}
+    {% for entry in todays_entries %}
+    <div class="summary-row">
+      <span class="label">{{ entry.logged_at.strftime('%H:%M') }}</span>
+      <span class="value">{{ entry.amount_ml }} ml</span>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="subtext">No water logged yet today.</p>
+  {% endif %}
+</div>
+{% endblock %}

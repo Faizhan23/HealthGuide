@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}HealthLogic · HealthGuide{% endblock %}
+{% block content %}
+<section class="vitals-panel">
+  <p class="eyebrow">AI Risk Classifier</p>
+  <h1>HealthLogic</h1>
+
+  {% if not profile %}
+    <p class="subtext">Complete your health profile to see a risk classification.</p>
+  {% elif not model_available %}
+    <p class="subtext">
+      The HealthLogic model hasn't been trained on this machine yet. Run
+      <code>python -m app.healthlogic.train_model</code> with the dataset CSV present, then reload this page.
+    </p>
+  {% elif not prediction %}
+    <p class="subtext">
+      A prediction couldn't be generated for your current profile values
+      (e.g. a gender option outside the trained model's categories).
+    </p>
+  {% else %}
+    <div class="vitals-grid">
+      <div class="vital">
+        <span class="vital-label">Risk Category</span>
+        <span class="vital-value">{{ prediction.risk_category }}</span>
+      </div>
+      <div class="vital">
+        <span class="vital-label">Confidence</span>
+        <span class="vital-value">{{ prediction.confidence_percent }}<span class="unit">%</span></span>
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+{% if model_metadata %}
+<div class="profile-summary-card">
+  <p class="section-label">Model info</p>
+  <div class="summary-row"><span class="label">Test accuracy</span><span class="value">{{ '%.1f'|format(model_metadata.test_accuracy * 100) }}%</span></div>
+  <div class="summary-row"><span class="label">Trained on</span><span class="value">{{ model_metadata.trained_on }}</span></div>
+  <div class="summary-row"><span class="label">Categories</span><span class="value">{{ model_metadata.categories|join(', ') }}</span></div>
+</div>
+{% endif %}
+
+<p class="disclaimer">
+  HealthLogic is a statistical classifier trained on a public dataset, not a medical diagnosis.
+  It predicts a general weight-risk category from age, gender, height, weight, and activity level —
+  consult a licensed healthcare provider for an actual health assessment.
+</p>
+{% endblock %}

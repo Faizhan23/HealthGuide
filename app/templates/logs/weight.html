@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Weight Logger · HealthGuide{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="eyebrow">Progress</p>
+  <h1>Weight Logger</h1>
+  <p class="subtext">Regular weigh-ins power your Progress Tracker and TrendMetric forecast (needs 5+ entries).</p>
+
+  <form method="POST" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="field">
+      {{ form.weight_kg.label }}
+      {{ form.weight_kg(placeholder="e.g. 68.5") }}
+      {% for error in form.weight_kg.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    </div>
+    {{ form.submit(class="btn-primary") }}
+  </form>
+</section>
+
+<div class="profile-summary-card">
+  <p class="section-label">Recent weigh-ins</p>
+  {% if recent_logs %}
+    {% for entry in recent_logs %}
+    <div class="summary-row">
+      <span class="label">{{ entry.logged_at.strftime('%b %d') }}</span>
+      <span class="value">{{ entry.weight_kg }} kg</span>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="subtext">No weight logged yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Suggestions · HealthGuide{% endblock %}
+{% block content %}
+<section class="vitals-panel">
+  <p class="eyebrow">Personalized guidance</p>
+  <h1>Your Suggestion Feed</h1>
+
+  {% if not profile %}
+    <p class="subtext">Complete your health profile to get personalized suggestions.</p>
+  {% elif suggestions %}
+    <div class="profile-summary-card">
+      {% for s in suggestions %}
+      <div class="summary-row">
+        <span class="label">{{ s.category|capitalize }}</span>
+        <span class="value">{{ s.message }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="subtext">No suggestions right now — log a meal, water, exercise, or sleep entry to get personalized guidance.</p>
+  {% endif %}
+</section>
+
+<p class="disclaimer">
+  These are general wellness suggestions generated from your own logged data using simple,
+  transparent rules — not a medical diagnosis or treatment plan. Consult a licensed healthcare
+  provider for guidance specific to any health condition.
+</p>
+{% endblock %}
